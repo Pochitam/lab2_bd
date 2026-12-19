@@ -1,0 +1,25 @@
+{
+  "volume": "small",
+  "seed": 42,
+  "counts": {
+    "customers": 500,
+    "warehouses": 20,
+    "parcels": 2000,
+    "tracking_events": 10000,
+    "parcels_without_events": 400
+  },
+  "delivered_share": 0.8255,
+  "hot_parcel_id": 1,
+  "hot_parcel_events": 32,
+  "event_type_counts": {
+    "created": 1958,
+    "arrived": 2054,
+    "sorted": 2028,
+    "departed": 1977,
+    "delivered": 1983
+  },
+  "event_time_utc_range": [
+    "2026-03-01 00:04:59",
+    "2026-04-29 23:58:49"
+  ]
+}

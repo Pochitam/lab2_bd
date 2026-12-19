@@ -1,0 +1,1 @@
+3 | 0 | 152 | SEARCH parcels USING INDEX idx_parcels_status (status=?)

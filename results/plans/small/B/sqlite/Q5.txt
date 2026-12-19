@@ -1,0 +1,2 @@
+4 | 0 | 76 | SEARCH tracking_events USING INDEX idx_events_type_time_id (event_type=? AND event_time>? AND event_time<?)
+24 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY

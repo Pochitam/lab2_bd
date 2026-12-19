@@ -1,0 +1,14 @@
+Limit  (cost=261.69..261.72 rows=10 width=32) (actual time=1.425..1.428 rows=10 loops=1)
+  Buffers: shared hit=139
+  ->  Sort  (cost=261.69..261.77 rows=32 width=32) (actual time=1.424..1.425 rows=10 loops=1)
+        Sort Key: event_time DESC, id DESC
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=139
+        ->  Seq Scan on tracking_events  (cost=0.00..261.00 rows=32 width=32) (actual time=0.008..1.394 rows=32 loops=1)
+              Filter: (parcel_id = '1'::smallint)
+              Rows Removed by Filter: 9968
+              Buffers: shared hit=136
+Planning:
+  Buffers: shared hit=15
+Planning Time: 0.111 ms
+Execution Time: 1.444 ms

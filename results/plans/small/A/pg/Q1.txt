@@ -1,0 +1,12 @@
+Sort  (cost=261.80..261.88 rows=32 width=32) (actual time=1.657..1.660 rows=32 loops=1)
+  Sort Key: id
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=139
+  ->  Seq Scan on tracking_events  (cost=0.00..261.00 rows=32 width=32) (actual time=0.018..1.616 rows=32 loops=1)
+        Filter: (parcel_id = '1'::smallint)
+        Rows Removed by Filter: 9968
+        Buffers: shared hit=136
+Planning:
+  Buffers: shared hit=80 dirtied=1
+Planning Time: 0.689 ms
+Execution Time: 1.738 ms

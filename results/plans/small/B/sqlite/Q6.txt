@@ -1,0 +1,6 @@
+2 | 0 | 0 | CO-ROUTINE ranked
+5 | 2 | 0 | CO-ROUTINE (subquery-3)
+9 | 5 | 157 | SCAN tracking_events USING INDEX idx_events_wh_time_id
+28 | 2 | 148 | SCAN (subquery-3)
+79 | 0 | 148 | SCAN ranked
+92 | 0 | 0 | USE TEMP B-TREE FOR ORDER BY

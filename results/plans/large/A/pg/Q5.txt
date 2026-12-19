@@ -1,0 +1,12 @@
+Sort  (cost=2938.14..2949.80 rows=4663 width=40) (actual time=2.680..2.755 rows=4654 loops=1)
+  Sort Key: id
+  Sort Method: quicksort  Memory: 483kB
+  Buffers: shared hit=904
+  ->  Seq Scan on tracking_events  (cost=0.00..2654.00 rows=4663 width=40) (actual time=0.002..2.575 rows=4654 loops=1)
+        Filter: ((event_time >= '2026-03-01 00:00:56'::timestamp without time zone) AND (event_time < '2026-03-15 00:00:56'::timestamp without time zone) AND (event_type = 'departed'::text))
+        Rows Removed by Filter: 95346
+        Buffers: shared hit=904
+Planning:
+  Buffers: shared hit=7
+Planning Time: 0.028 ms
+Execution Time: 2.832 ms

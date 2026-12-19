@@ -1,0 +1,18 @@
+Incremental Sort  (cost=934.07..1699.07 rows=10000 width=40) (actual time=2.884..3.176 rows=60 loops=1)
+  Sort Key: tracking_events.warehouse_id, (row_number() OVER (?))
+  Presorted Key: tracking_events.warehouse_id
+  Full-sort Groups: 2  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+  Buffers: shared hit=136
+  ->  WindowAgg  (cost=900.41..1125.39 rows=10000 width=40) (actual time=2.586..3.168 rows=60 loops=1)
+        Run Condition: (row_number() OVER (?) <= 3)
+        Buffers: shared hit=136
+        ->  Sort  (cost=900.39..925.39 rows=10000 width=32) (actual time=2.584..2.842 rows=10000 loops=1)
+              Sort Key: tracking_events.warehouse_id, tracking_events.event_time DESC, tracking_events.id DESC
+              Sort Method: quicksort  Memory: 853kB
+              Buffers: shared hit=136
+              ->  Seq Scan on tracking_events  (cost=0.00..236.00 rows=10000 width=32) (actual time=0.002..0.521 rows=10000 loops=1)
+                    Buffers: shared hit=136
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.038 ms
+Execution Time: 3.189 ms

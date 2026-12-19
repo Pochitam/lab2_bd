@@ -1,0 +1,15 @@
+Sort  (cost=133.89..135.02 rows=452 width=40) (actual time=0.471..0.480 rows=444 loops=1)
+  Sort Key: id
+  Sort Method: quicksort  Memory: 49kB
+  Buffers: shared hit=88 read=4
+  ->  Bitmap Heap Scan on tracking_events  (cost=18.05..113.96 rows=452 width=40) (actual time=0.429..0.459 rows=444 loops=1)
+        Recheck Cond: ((event_type = 'created'::text) AND (event_time >= '2026-03-01 00:04:59'::timestamp without time zone) AND (event_time < '2026-03-15 00:04:59'::timestamp without time zone))
+        Heap Blocks: exact=88
+        Buffers: shared hit=88 read=4
+        ->  Bitmap Index Scan on idx_events_type_time_id  (cost=0.00..17.93 rows=452 width=0) (actual time=0.422..0.422 rows=444 loops=1)
+              Index Cond: ((event_type = 'created'::text) AND (event_time >= '2026-03-01 00:04:59'::timestamp without time zone) AND (event_time < '2026-03-15 00:04:59'::timestamp without time zone))
+              Buffers: shared read=4
+Planning:
+  Buffers: shared hit=7
+Planning Time: 0.048 ms
+Execution Time: 0.493 ms
