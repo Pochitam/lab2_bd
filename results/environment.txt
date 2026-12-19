@@ -1,40 +1,35 @@
-ProductName:		macOS
-ProductVersion:		26.5.1
-BuildVersion:		25F80
-Apple M5
-RAM_GB: 16
-   Protocol:                  Apple Fabric
-   Solid State:               Yes
-                                                           version                                                            
-------------------------------------------------------------------------------------------------------------------------------
- PostgreSQL 17.12 (Homebrew) on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.4.1.1), 64-bit
-(1 row)
-
- shared_buffers 
-----------------
- 128MB
-(1 row)
-
- work_mem 
-----------
- 4MB
-(1 row)
-
- synchronous_commit 
---------------------
- on
-(1 row)
-
-Benchmark run
--------------
+Environment snapshot
+====================
 Date: 2026-12-19
+
+Hardware and operating system
+-----------------------------
+Product: macOS 26.5.1 (Build 25F80)
+Machine: Apple M5
+Memory: 16 GB
+Interconnect: Apple Fabric
+Storage: SSD
+
+PostgreSQL
+----------
+Version: PostgreSQL 17.12 (Homebrew)
+Platform: aarch64-apple-darwin25.6.0
+Compiler: Apple clang 21.0.4
+shared_buffers: 128MB
+work_mem: 4MB
+synchronous_commit: on
+
+Runtime versions
+----------------
 Python: 3.15.3
 SQLite: 3.51.0
+
+Benchmark method
+----------------
 Timer: time.perf_counter() around SELECT execution and fetchall()
 Warm-up runs: 2 per query/configuration
 Measured runs: 7 per query/configuration
 Matrix: 2 data sizes x 2 engines x 2 index scenarios x 6 queries = 336 measurements
 Databases: local PostgreSQL (parceltrack_small, parceltrack_large) and file-backed
 SQLite (data/small.sqlite3, data/large.sqlite3)
-The suites were run sequentially; ANALYZE was run after each index-state change.
-
+Suites ran sequentially; ANALYZE ran after each index-state change.
