@@ -35,7 +35,8 @@ SQLite-баз показала целостность `ok` и отсутстви
 
 Генератор — `src/generate.py`. Он принимает `--volume` и `--seed`, записывает
 табличные CSV в `data/<volume>/` и факты генерации в
-`results/meta_<volume>.json`.
+`results/meta_<volume>.json`. Seed можно задавать переменными
+`DATA_SEED_SMALL` и `DATA_SEED_LARGE`; параметр `--seed` имеет приоритет.
 
 | Набор | Seed | Customers | Warehouses | Parcels | Tracking events | Delivered | Посылки без событий |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -107,12 +108,15 @@ SQL-запросы PostgreSQL и SQLite находятся в `sql/pg/queries.sq
   измеряемый интервал. Для Q2, где порядок результата не задан, строки
   нормализуются и сортируются при проверке вне таймера.
 - PostgreSQL планы снимаются через `EXPLAIN (ANALYZE, BUFFERS)`, SQLite —
-  через `EXPLAIN QUERY PLAN`. Планы хранятся отдельно от CSV замеров.
+  через `EXPLAIN QUERY PLAN`. Их получает и сохраняет `src/plans.py` до
+  прогрева и замеров; планы хранятся отдельно от CSV замеров.
 - Результаты PostgreSQL и SQLite, а также A/B для одинаковых параметров
   сверяются по числу строк и digest.
 
 Паспорт машины, версии СУБД и значимые настройки приведены в
-`results/environment.txt`.
+`results/environment.txt`. DSN, пути к SQLite и параметры прогонов можно задать
+переменными окружения; `src/config.py` предоставляет их скриптам, а аргументы
+командной строки переопределяют значения окружения.
 
 ## Выходные файлы
 

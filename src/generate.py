@@ -5,6 +5,8 @@ import random
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from config import data_seed
+
 EVENT_TYPES = ["created", "arrived", "sorted", "departed", "delivered"]
 
 
@@ -127,12 +129,17 @@ def generate_dataset(volume: str, seed: int, out_dir: Path, meta_path: Path) -> 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--volume", choices=["small", "large"], required=True)
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int)
     args = parser.parse_args()
+
+    try:
+        seed = data_seed(args.volume, args.seed)
+    except ValueError as exc:
+        parser.error(str(exc))
 
     generate_dataset(
         volume=args.volume,
-        seed=args.seed,
+        seed=seed,
         out_dir=Path("data") / args.volume,
         meta_path=Path("results") / f"meta_{args.volume}.json",
     )

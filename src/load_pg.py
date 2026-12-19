@@ -3,6 +3,8 @@ import csv
 from pathlib import Path
 import psycopg
 
+from config import postgres_dsn
+
 TABLES = [
     ("customers", ["id", "name"]),
     ("warehouses", ["id", "name", "city"]),
@@ -28,11 +30,15 @@ def load_pg(dsn: str, schema_path: Path, data_dir: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dsn", required=True, help="Например: dbname=parceltrack_small")
+    parser.add_argument("--dsn", help="Например: dbname=parceltrack_small")
+    parser.add_argument("--volume", choices=["small", "large"], help="Выбор PG_SMALL_DSN или PG_LARGE_DSN")
     parser.add_argument("--schema", type=Path, default=Path("sql/pg/schema.sql"))
     parser.add_argument("--data-dir", type=Path, required=True)
     args = parser.parse_args()
-    load_pg(args.dsn, args.schema, args.data_dir)
+    dsn = postgres_dsn(args.volume, args.dsn)
+    if not dsn:
+        parser.error("укажите --dsn, --volume с PG_SMALL_DSN/PG_LARGE_DSN или POSTGRES_DSN")
+    load_pg(dsn, args.schema, args.data_dir)
 
 
 if __name__ == "__main__":

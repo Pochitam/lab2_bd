@@ -89,19 +89,30 @@ A/B.
 uv sync --locked
 ```
 
-`.env.example` — только шаблон: текущие скрипты не загружают `.env`
-автоматически. Передайте PostgreSQL DSN через аргумент `--dsn` или экспортируйте
-переменные в текущей оболочке. Для локального PostgreSQL, настроенного на
-подключение текущего пользователя:
+`src/config.py` читает DSN, пути к SQLite, seed и параметры бенчмарка из
+переменных окружения; аргументы командной строки имеют приоритет. Сам файл
+`.env` автоматически не загружается. Чтобы использовать шаблон, скопируйте его
+один раз (не перезаписывая уже настроенный `.env`) и экспортируйте переменные
+в текущую оболочку:
 
 ```sh
-export PG_SMALL_DSN='dbname=parceltrack_small'
-export PG_LARGE_DSN='dbname=parceltrack_large'
+if [ ! -e .env ]; then cp .env.example .env; fi
+set -a
+. ./.env
+set +a
 ```
 
-Если сервер требует пользователя или пароль, настройте DSN локально; не
+Для локального PostgreSQL, настроенного на подключение текущего пользователя,
+шаблон содержит DSN баз `parceltrack_small` и `parceltrack_large`. Если сервер
+требует пользователя или пароль, настройте DSN в игнорируемом `.env`; не
 записывайте реальные пароли в README, `.env.example` или другие файлы
 репозитория.
+
+`PG_SMALL_DSN` и `PG_LARGE_DSN` выбираются через `--volume` в загрузчике или
+по `--volume`/`--engine pg` в бенчмарке. Аналогично `SQLITE_SMALL_PATH` и
+`SQLITE_LARGE_PATH` используются для SQLite. `DATA_SEED_SMALL`,
+`DATA_SEED_LARGE`, `BENCHMARK_WARMUP` и `BENCHMARK_RUNS` задают значения по
+умолчанию; соответствующие CLI-флаги их переопределяют.
 
 Создайте базы PostgreSQL, если их ещё нет:
 
@@ -121,22 +132,26 @@ createdb parceltrack_large
 ### 1. Сгенерировать оба набора
 
 ```sh
-uv run --locked python src/generate.py --volume small --seed 42
-uv run --locked python src/generate.py --volume large --seed 142
+uv run --locked python src/generate.py --volume small
+uv run --locked python src/generate.py --volume large
 ```
+
+Seed можно задать переменными `DATA_SEED_SMALL`/`DATA_SEED_LARGE` или
+переопределить аргументом `--seed`.
 
 ### 2. Загрузить одинаковые CSV в PostgreSQL и SQLite
 
 ```sh
-uv run --locked python src/load_pg.py --dsn "$PG_SMALL_DSN" --data-dir data/small
-uv run --locked python src/load_pg.py --dsn "$PG_LARGE_DSN" --data-dir data/large
+uv run --locked python src/load_pg.py --volume small --data-dir data/small
+uv run --locked python src/load_pg.py --volume large --data-dir data/large
 
-uv run --locked python src/load_sqlite.py --db data/small.sqlite3 --data-dir data/small
-uv run --locked python src/load_sqlite.py --db data/large.sqlite3 --data-dir data/large
+uv run --locked python src/load_sqlite.py --volume small --data-dir data/small
+uv run --locked python src/load_sqlite.py --volume large --data-dir data/large
 ```
 
 Загрузчики выполняют `ANALYZE` после загрузки. SQLite loader включает внешние
-ключи.
+ключи. Флаги `--dsn` и `--db` позволяют переопределить соответствующие пути и
+подключения из окружения.
 
 ### 3. Сценарий A — без дополнительных индексов
 
@@ -209,18 +224,18 @@ SQL
 
 ```sh
 # Scenario A
-uv run --locked python src/benchmark.py --engine pg --volume small --scenario A --dsn "$PG_SMALL_DSN" --queries sql/pg/queries.sql --warmup 2 --runs 7 --out-csv results/measurements.csv
-uv run --locked python src/benchmark.py --engine sqlite --volume small --scenario A --sqlite-path data/small.sqlite3 --queries sql/sqlite/queries.sql --warmup 2 --runs 7 --out-csv results/measurements.csv
-uv run --locked python src/benchmark.py --engine pg --volume large --scenario A --dsn "$PG_LARGE_DSN" --queries sql/pg/queries.sql --warmup 2 --runs 7 --out-csv results/measurements.csv
-uv run --locked python src/benchmark.py --engine sqlite --volume large --scenario A --sqlite-path data/large.sqlite3 --queries sql/sqlite/queries.sql --warmup 2 --runs 7 --out-csv results/measurements.csv
+uv run --locked python src/benchmark.py --engine pg --volume small --scenario A --queries sql/pg/queries.sql --out-csv results/measurements.csv
+uv run --locked python src/benchmark.py --engine sqlite --volume small --scenario A --queries sql/sqlite/queries.sql --out-csv results/measurements.csv
+uv run --locked python src/benchmark.py --engine pg --volume large --scenario A --queries sql/pg/queries.sql --out-csv results/measurements.csv
+uv run --locked python src/benchmark.py --engine sqlite --volume large --scenario A --queries sql/sqlite/queries.sql --out-csv results/measurements.csv
 
 # Переключите обе СУБД и оба набора в сценарий B по шагу 4.
 
 # Scenario B
-uv run --locked python src/benchmark.py --engine pg --volume small --scenario B --dsn "$PG_SMALL_DSN" --queries sql/pg/queries.sql --warmup 2 --runs 7 --out-csv results/measurements.csv
-uv run --locked python src/benchmark.py --engine sqlite --volume small --scenario B --sqlite-path data/small.sqlite3 --queries sql/sqlite/queries.sql --warmup 2 --runs 7 --out-csv results/measurements.csv
-uv run --locked python src/benchmark.py --engine pg --volume large --scenario B --dsn "$PG_LARGE_DSN" --queries sql/pg/queries.sql --warmup 2 --runs 7 --out-csv results/measurements.csv
-uv run --locked python src/benchmark.py --engine sqlite --volume large --scenario B --sqlite-path data/large.sqlite3 --queries sql/sqlite/queries.sql --warmup 2 --runs 7 --out-csv results/measurements.csv
+uv run --locked python src/benchmark.py --engine pg --volume small --scenario B --queries sql/pg/queries.sql --out-csv results/measurements.csv
+uv run --locked python src/benchmark.py --engine sqlite --volume small --scenario B --queries sql/sqlite/queries.sql --out-csv results/measurements.csv
+uv run --locked python src/benchmark.py --engine pg --volume large --scenario B --queries sql/pg/queries.sql --out-csv results/measurements.csv
+uv run --locked python src/benchmark.py --engine sqlite --volume large --scenario B --queries sql/sqlite/queries.sql --out-csv results/measurements.csv
 ```
 
 Итого в CSV должно быть 336 строк данных: 48 комбинаций по 7 прогонов. Таймер
@@ -271,11 +286,14 @@ docs/contract.md        контракт данных и эксперимент�
 sql/pg/                 PostgreSQL: схема, запросы, индексы и откат
 sql/sqlite/             SQLite: схема, запросы, индексы и откат
 src/generate.py         генерация CSV и метаданных
+src/config.py           настройки из окружения и CLI-переопределения
 src/load_pg.py          загрузка в PostgreSQL и ANALYZE
 src/load_sqlite.py      загрузка в SQLite и ANALYZE
-src/benchmark.py        прогрев, замеры, digest и планы
+src/benchmark.py        прогрев, замеры и digest
+src/plans.py            получение и сохранение планов запросов
 src/charts.py           сводка и графики
 src/report.py           генерация PDF-отчёта
+tests/                  проверки настроек и выгрузки планов
 data/                   CSV-наборы small и large
 results/                замеры, метаданные, планы и графики
 report/report.pdf       итоговый отчёт

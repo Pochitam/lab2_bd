@@ -7,6 +7,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import psycopg
 
+from config import experiment_int, postgres_dsn, sqlite_path
+from plans import save_query_plan
 from verify import rows_digest
 
 MEASUREMENT_COLUMNS = [
@@ -121,19 +123,11 @@ def run_suite(
         for qid, raw_sql in queries.items():
             if engine == "pg":
                 sql, bound = bind_pg(raw_sql, params)
-                explain_sql = f"EXPLAIN (ANALYZE, BUFFERS) {sql}"
             else:
                 sql, bound = raw_sql, params
-                explain_sql = f"EXPLAIN QUERY PLAN {sql}"
 
             # Планы снимаем строго вне замеров
-            cur.execute(explain_sql, bound)
-            plan_rows = cur.fetchall()
-            plan_text = "\n".join(
-                r[0] if isinstance(r[0], str) else " | ".join(str(x) for x in r)
-                for r in plan_rows
-            )
-            (plan_target / f"{qid}.txt").write_text(plan_text + "\n", encoding="utf-8")
+            save_query_plan(cur, engine, sql, bound, plan_target / f"{qid}.txt")
 
             # Прогрев
             for _ in range(warmup):
@@ -173,11 +167,34 @@ def main() -> None:
     parser.add_argument("--dsn")
     parser.add_argument("--sqlite-path", type=Path)
     parser.add_argument("--queries", type=Path, required=True)
-    parser.add_argument("--warmup", type=int, default=2)
-    parser.add_argument("--runs", type=int, default=7)
+    parser.add_argument("--warmup", type=int)
+    parser.add_argument("--runs", type=int)
     parser.add_argument("--out-csv", type=Path, default=Path("results/measurements.csv"))
     parser.add_argument("--plans-dir", type=Path, default=Path("results/plans"))
     args = parser.parse_args()
+    try:
+        args.warmup = (
+            args.warmup
+            if args.warmup is not None
+            else experiment_int("BENCHMARK_WARMUP", 2, 0)
+        )
+        args.runs = (
+            args.runs
+            if args.runs is not None
+            else experiment_int("BENCHMARK_RUNS", 7, 1)
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
+    if args.warmup < 0:
+        parser.error("--warmup must be at least 0")
+    if args.runs < 1:
+        parser.error("--runs must be at least 1")
+    if args.engine == "pg":
+        args.dsn = postgres_dsn(args.volume, args.dsn)
+        if not args.dsn:
+            parser.error("укажите --dsn, PG_SMALL_DSN/PG_LARGE_DSN или POSTGRES_DSN")
+    else:
+        args.sqlite_path = sqlite_path(args.volume, args.sqlite_path)
     run_suite(
         engine=args.engine,
         volume=args.volume,
